@@ -10,6 +10,7 @@ export const STRINGS = {
     resume: 'Continuar',
     reset: 'Reiniciar',
     skip: 'Saltar',
+    finishEarned: 'Terminar ✓',
     openSettings: 'Configuración',
     done: 'Listo',
   },

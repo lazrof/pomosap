@@ -40,8 +40,8 @@
 
   // Botón principal
   --pomo-btn-bg: #{$pomo-crimson};
-  --pomo-btn-hover: #ad2a43;
-  --pomo-btn-active: #7f1d30;
+  --pomo-btn-hover: #7a1b2e;
+  --pomo-btn-active: #54121f;
   --pomo-btn-text: #ffffff;
 }
 
@@ -148,13 +148,6 @@ body,
     outline: 2px solid rgba(255, 247, 244, 0.7);
     outline-offset: 2px;
   }
-}
-
-.pomo-mode-divider {
-  width: 1px;
-  height: 1.35rem;
-  background-color: var(--pomo-surface-border);
-  margin: 0 0.1rem;
 }
 
 .btn-pomo-customize {
@@ -386,6 +379,14 @@ body,
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--pomo-text);
+
+  &.is-celebrating {
+    animation: pomoCelebrate 480ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .pomo-today-dot {
+      animation: pomoDotPop 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
 }
 
 .pomo-today-dot {
@@ -437,6 +438,30 @@ body,
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes pomoCelebrate {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pomoDotPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.75);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

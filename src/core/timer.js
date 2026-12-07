@@ -24,6 +24,7 @@ export const MIN_FOCUS_MINUTES = 1;
 export const MAX_FOCUS_MINUTES = 120;
 export const MIN_BREAK_MINUTES = 1;
 export const MAX_BREAK_MINUTES = 60;
+export const FOCUS_COMPLETION_THRESHOLD = 0.8;
 
 /**
  * Clamp focus duration to a safe integer range.
@@ -95,6 +96,7 @@ export function createInitialState(overrides = {}, todayKey = getTodayKey()) {
     totalMs,
     remainingMs: totalMs,
     endsAt: null,
+    focusCounted: false,
     settings,
     stats: {
       dateKey: todayKey,
@@ -165,6 +167,7 @@ export function resetTimer(state) {
     totalMs,
     remainingMs: totalMs,
     endsAt: null,
+    focusCounted: false,
   };
 }
 
@@ -184,6 +187,7 @@ export function switchMode(state, nextMode) {
     totalMs,
     remainingMs: totalMs,
     endsAt: null,
+    focusCounted: false,
   };
 }
 
@@ -206,6 +210,7 @@ export function setFocusMinutes(state, minutes) {
       totalMs,
       remainingMs: totalMs,
       endsAt: null,
+      focusCounted: false,
     };
   }
 
@@ -244,7 +249,50 @@ export function setBreakMinutes(state, minutes) {
 }
 
 /**
- * Complete the current session, increment daily focus counter if Focus finished,
+ * Check whether the active Focus session has reached the dynamic 80% threshold.
+ * Works for any session duration (e.g. 48s of 1m, 20m of 25m).
+ * @param {ReturnType<typeof createInitialState>} state
+ * @param {number} [now]
+ * @returns {boolean}
+ */
+export function hasReachedFocusThreshold(state, now = Date.now()) {
+  if (state.mode !== MODES.FOCUS || state.totalMs <= 0) return false;
+  const remainingMs = getRemainingMs(state, now);
+  const elapsedMs = state.totalMs - remainingMs;
+  return elapsedMs >= state.totalMs * FOCUS_COMPLETION_THRESHOLD;
+}
+
+/**
+ * Credit the daily Focus counter once the session reaches 80% elapsed.
+ * Safe to call repeatedly — returns the exact same state if already counted or below threshold.
+ * @param {ReturnType<typeof createInitialState>} state
+ * @param {number} [now]
+ * @param {string} [todayKey]
+ */
+export function creditFocusIfEligible(
+  state,
+  now = Date.now(),
+  todayKey = getTodayKey()
+) {
+  if (state.focusCounted || !hasReachedFocusThreshold(state, now)) {
+    return state;
+  }
+
+  const sameDay = state.stats?.dateKey === todayKey;
+  const prevCount = sameDay ? state.stats.completedFocusToday : 0;
+
+  return {
+    ...state,
+    focusCounted: true,
+    stats: {
+      dateKey: todayKey,
+      completedFocusToday: prevCount + 1,
+    },
+  };
+}
+
+/**
+ * Complete the current session, increment daily focus counter if Focus wasn't already credited,
  * and prepare the next mode (Focus -> Break, Break -> Focus) in idle state.
  * @param {ReturnType<typeof createInitialState>} state
  * @param {string} [todayKey]
@@ -256,6 +304,7 @@ export function completeSession(state, todayKey = getTodayKey()) {
 
   const sameDay = state.stats?.dateKey === todayKey;
   const prevCount = sameDay ? state.stats.completedFocusToday : 0;
+  const shouldIncrement = wasFocus && !state.focusCounted;
 
   return {
     ...state,
@@ -264,9 +313,10 @@ export function completeSession(state, todayKey = getTodayKey()) {
     totalMs: nextTotalMs,
     remainingMs: nextTotalMs,
     endsAt: null,
+    focusCounted: false,
     stats: {
       dateKey: todayKey,
-      completedFocusToday: wasFocus ? prevCount + 1 : prevCount,
+      completedFocusToday: shouldIncrement ? prevCount + 1 : prevCount,
     },
   };
 }

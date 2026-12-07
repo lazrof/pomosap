@@ -4,6 +4,7 @@ import {
   clampBreakMinutes,
   clampFocusMinutes,
   createInitialState,
+  creditFocusIfEligible,
   getDurationMs,
   getTodayKey,
   syncDailyStats,
@@ -44,12 +45,25 @@ export function loadTimerState(now = Date.now()) {
         ? Math.min(totalMs, Math.max(0, parsed.remainingMs))
         : totalMs;
 
+    let focusCounted = Boolean(parsed.focusCounted);
+    let completedFocusToday = Number(parsed.stats?.completedFocusToday) || 0;
+    const todayKey = getTodayKey();
+    const dateKey =
+      typeof parsed.stats?.dateKey === 'string'
+        ? parsed.stats.dateKey
+        : todayKey;
+
     if (status === STATUS.RUNNING && endsAt) {
       const left = endsAt - now;
       if (left <= 0) {
+        if (mode === MODES.FOCUS && !focusCounted) {
+          completedFocusToday =
+            (dateKey === todayKey ? completedFocusToday : 0) + 1;
+        }
         status = STATUS.IDLE;
         endsAt = null;
         remainingMs = totalMs;
+        focusCounted = false;
       } else {
         remainingMs = left;
       }
@@ -57,6 +71,7 @@ export function loadTimerState(now = Date.now()) {
       status = STATUS.IDLE;
       endsAt = null;
       remainingMs = totalMs;
+      focusCounted = false;
     }
 
     const hydrated = {
@@ -65,17 +80,15 @@ export function loadTimerState(now = Date.now()) {
       totalMs,
       remainingMs,
       endsAt,
+      focusCounted,
       settings,
       stats: {
-        dateKey:
-          typeof parsed.stats?.dateKey === 'string'
-            ? parsed.stats.dateKey
-            : getTodayKey(),
-        completedFocusToday: Number(parsed.stats?.completedFocusToday) || 0,
+        dateKey,
+        completedFocusToday,
       },
     };
 
-    return syncDailyStats(hydrated);
+    return creditFocusIfEligible(syncDailyStats(hydrated, todayKey), now, todayKey);
   } catch {
     return fallback;
   }

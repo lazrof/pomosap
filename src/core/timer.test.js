@@ -4,8 +4,10 @@ import {
   STATUS,
   completeSession,
   createInitialState,
+  creditFocusIfEligible,
   formatTime,
   getRemainingMs,
+  hasReachedFocusThreshold,
   pauseTimer,
   resetTimer,
   setBreakMinutes,
@@ -70,6 +72,56 @@ describe('Pomodoro core timer', () => {
     const afterBreak = completeSession(afterFocus, '2026-11-27');
     expect(afterBreak.mode).toBe(MODES.FOCUS);
     expect(afterBreak.stats.completedFocusToday).toBe(1);
+  });
+
+  it('credits Focus dynamically at 80% for any duration without double counting', () => {
+    // 1 minute Pomo -> 80% is 48 seconds elapsed
+    let state = createInitialState({ focusMinutes: 1 }, '2026-11-27');
+    state = startTimer(state, 1_000);
+
+    // At 47s (< 80%): not credited yet
+    expect(hasReachedFocusThreshold(state, 1_000 + 47_000)).toBe(false);
+    expect(creditFocusIfEligible(state, 1_000 + 47_000, '2026-11-27')).toBe(
+      state
+    );
+
+    // At 48s (exact 80%): credited once immediately
+    expect(hasReachedFocusThreshold(state, 1_000 + 48_000)).toBe(true);
+    state = creditFocusIfEligible(state, 1_000 + 48_000, '2026-11-27');
+    expect(state.focusCounted).toBe(true);
+    expect(state.stats.completedFocusToday).toBe(1);
+
+    // Calling again at 55s or completing at 100% does NOT double-count
+    state = creditFocusIfEligible(state, 1_000 + 55_000, '2026-11-27');
+    expect(state.stats.completedFocusToday).toBe(1);
+
+    const finished = completeSession(state, '2026-11-27');
+    expect(finished.mode).toBe(MODES.BREAK);
+    expect(finished.focusCounted).toBe(false);
+    expect(finished.stats.completedFocusToday).toBe(1);
+  });
+
+  it('never credits Break sessions at 80% and resets focusCounted on manual reset', () => {
+    let state = createInitialState({ focusMinutes: 25, breakMinutes: 1 }, '2026-11-27');
+    state = switchMode(state, MODES.BREAK);
+    state = startTimer(state, 1_000);
+    expect(hasReachedFocusThreshold(state, 1_000 + 50_000)).toBe(false);
+    expect(
+      creditFocusIfEligible(state, 1_000 + 50_000, '2026-11-27').stats
+        .completedFocusToday
+    ).toBe(0);
+
+    // 25 min Pomo -> 80% is 20 min elapsed
+    let focus = createInitialState({ focusMinutes: 25 }, '2026-11-27');
+    focus = startTimer(focus, 1_000);
+    focus = creditFocusIfEligible(focus, 1_000 + 20 * 60 * 1000, '2026-11-27');
+    expect(focus.focusCounted).toBe(true);
+    expect(focus.stats.completedFocusToday).toBe(1);
+
+    // Resetting clears focusCounted for the next Pomodoro, keeping today's count
+    const afterReset = resetTimer(focus);
+    expect(afterReset.focusCounted).toBe(false);
+    expect(afterReset.stats.completedFocusToday).toBe(1);
   });
 
   it('resets daily counter when date changes and formats MM:SS cleanly', () => {

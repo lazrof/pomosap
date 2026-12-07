@@ -3,8 +3,10 @@ import {
   MODES,
   STATUS,
   completeSession,
+  creditFocusIfEligible,
   formatTime,
   getRemainingMs,
+  hasReachedFocusThreshold,
   pauseTimer,
   resetTimer,
   setBreakMinutes,
@@ -34,12 +36,34 @@ export function App() {
   const [state, setState] = useState(() => loadTimerState());
   const [now, setNow] = useState(() => Date.now());
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const [celebrateTick, setCelebrateTick] = useState(0);
   const [notifPermission, setNotifPermission] = useState(() =>
     getNotificationPermission()
   );
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const settingsPanelRef = useRef(null);
+  const settingsButtonRef = useRef(null);
+
+  // Cerrar panel de configuración al hacer clic fuera
+  useEffect(() => {
+    if (!isCustomizerOpen) return undefined;
+
+    function handlePointerDown(e) {
+      const target = e.target;
+      if (
+        settingsPanelRef.current?.contains(target) ||
+        settingsButtonRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setIsCustomizerOpen(false);
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isCustomizerOpen]);
 
   // Persistir estado solo en transiciones reales (no en cada frame)
   useEffect(() => {
@@ -74,6 +98,10 @@ export function App() {
       );
     }
 
+    if (completedMode === MODES.FOCUS && !current.focusCounted) {
+      setCelebrateTick((c) => c + 1);
+    }
+
     setState((prev) => completeSession(prev));
     setNow(Date.now());
   }, []);
@@ -87,11 +115,18 @@ export function App() {
 
     const checkTick = () => {
       const currentNow = Date.now();
-      const left = getRemainingMs(stateRef.current, currentNow);
+      const current = stateRef.current;
+      const left = getRemainingMs(current, currentNow);
       if (left <= 0) {
         finishCurrentSession();
         return false;
       }
+
+      if (!current.focusCounted && hasReachedFocusThreshold(current, currentNow)) {
+        setState((prev) => creditFocusIfEligible(prev, currentNow));
+        setCelebrateTick((c) => c + 1);
+      }
+
       setNow(currentNow);
       return true;
     };
@@ -260,9 +295,8 @@ export function App() {
             </button>
           </div>
 
-          <span className="pomo-mode-divider" aria-hidden="true" />
-
           <button
+            ref={settingsButtonRef}
             type="button"
             className={`btn-pomo-customize ${isCustomizerOpen ? 'is-open' : ''}`}
             onClick={() => setIsCustomizerOpen((open) => !open)}
@@ -286,6 +320,7 @@ export function App() {
 
         {isCustomizerOpen && (
           <TimerSettings
+            panelRef={settingsPanelRef}
             focusMinutes={state.settings.focusMinutes}
             breakMinutes={state.settings.breakMinutes}
             onFocusChange={handleFocusMinutesChange}
@@ -329,7 +364,9 @@ export function App() {
                 className="btn btn-pomo-secondary"
                 onClick={handleSkip}
               >
-                {STRINGS.actions.skip}
+                {state.mode === MODES.FOCUS && state.focusCounted
+                  ? STRINGS.actions.finishEarned
+                  : STRINGS.actions.skip}
               </button>
             </>
           )}
@@ -338,7 +375,12 @@ export function App() {
 
       <footer className="pomo-footer">
         <div className="pomo-footer-row">
-          <span className="pomo-today-badge">
+          <span
+            key={celebrateTick}
+            className={`pomo-today-badge ${
+              celebrateTick > 0 ? 'is-celebrating' : ''
+            }`}
+          >
             <span className="pomo-today-dot" aria-hidden="true" />
             {STRINGS.status.todayCount(state.stats.completedFocusToday)}
           </span>

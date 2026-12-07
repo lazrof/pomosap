@@ -15,6 +15,7 @@ export function TimerSettings({
   onFocusChange,
   onBreakChange,
   onClose,
+  panelRef,
 }) {
   const [focusDraft, setFocusDraft] = useState(String(focusMinutes));
   const [breakDraft, setBreakDraft] = useState(String(breakMinutes));
@@ -79,6 +80,7 @@ export function TimerSettings({
 
   return (
     <div
+      ref={panelRef}
       className="pomo-customizer"
       role="region"
       aria-label={STRINGS.settings.title}
