@@ -12,6 +12,7 @@ export default defineConfig({
         name: 'Pomosap',
         short_name: 'Pomosap',
         description: 'Temporizador Pomodoro visual e instantáneo.',
+        lang: 'es',
         theme_color: '#f03a5b',
         background_color: '#f03a5b',
         display: 'standalone',

@@ -85,7 +85,7 @@ Idea base: crear otra vista en `/skin` donde replanteemos la UI con un skin adic
 - [x] **Paso 3 — Configurar assets de Vadín y tipografía pixel:** 4 sprites v2 transparentes (`7.74 KB` total) con `image-rendering: pixelated` + fuente `Silkscreen` cargada solo al montar `/skin` + reloj 7-segmentos en SVG puro.
 - [x] **Paso 4 — Construir `VadinSkinView` (Skin #1):** ventana retro OS, grid pastel, decoraciones pixel en desktop, arco SVG punteado con marca de 80%, reloj 7-segmentos, botones biselados, barra `Cargando...`, corazones de sesiones, to-do list tipo carpeta (`localStorage`) y pill de estado de Vadín.
 - [x] **Paso 5 — Panel de configuración Pomo & Descanso + cambio de modo + chip `✦ Skins`:** panel retro desplegable (`···`), tabs Focus/Descanso, botón `×` / enlace para volver a `/` y mini chip `✦ Skins` en esquina superior derecha de `/`.
-- [x] **Paso 6 — Ajuste PWA y verificación:** `public/_redirects`, `globIgnores` + `runtimeCaching` en `vite.config.js`, tests unitarios y verificación de bundle (`VadinSkinView`: `2.96 kB` CSS + `13.54 kB` JS gzip con los 4 sprites embebidos, 100% lazy).
+- [x] **Paso 6 — Ajuste PWA y verificación:** SPA fallback nativo en Cloudflare Pages + `public/_headers` + `globIgnores` y `runtimeCaching` en `vite.config.js`, tests unitarios y verificación de bundle (`VadinSkinView`: `2.96 kB` CSS + `13.54 kB` JS gzip con los 4 sprites embebidos, 100% lazy).
 
 ---
 
