@@ -1,14 +1,13 @@
 // ============================================================================
 // Pomosapiens Theme — Bootstrap 5 Sass Overrides & Palette Tokens
 // ============================================================================
-// Edita estos colores, sombras o radios para personalizar toda la app.
+// Edita estos colores o radios para personalizar toda la app.
 
-// Paleta base (.devtool/assets/paleta1.png)
+// Paleta base
 $pomo-burgundy: #3a0e0f;
 $pomo-crimson: #98243a;
+$pomo-accent: #f03a5b;
 $pomo-emerald: #3d8a74;
-$pomo-amber: #e38336;
-$pomo-tomato: #e05b2d;
 
 // Derivados para contraste y estados hover/active
 $pomo-emerald-deep: #1b4a3d;
@@ -17,10 +16,10 @@ $pomo-emerald-btn: #256855;
 $pomo-cream: #fff7f4;
 
 // Overrides de Bootstrap 5
-$primary: $pomo-tomato;
+$primary: $pomo-accent;
 $success: $pomo-emerald;
-$warning: $pomo-amber;
-$body-bg: $pomo-crimson;
+$warning: $pomo-accent;
+$body-bg: $pomo-accent;
 $body-color: $pomo-cream;
 
 $font-family-sans-serif: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
@@ -32,4 +31,4 @@ $border-radius-sm: 0.5rem;
 $btn-font-weight: 600;
 $btn-padding-y-lg: 0.85rem;
 $btn-padding-x-lg: 2.4rem;
-$btn-focus-width: 0.25rem;
+$enable-shadows: false;

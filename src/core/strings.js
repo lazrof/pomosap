@@ -10,14 +10,14 @@ export const STRINGS = {
     resume: 'Continuar',
     reset: 'Reiniciar',
     skip: 'Saltar',
-    customizeBreak: 'Ajustar descanso',
+    openSettings: 'Configuración',
     done: 'Listo',
   },
-  customizer: {
-    title: 'Duración del descanso',
+  settings: {
+    title: 'Configuración',
+    pomoLabel: 'Pomo',
+    breakLabel: 'Descanso',
     minutesUnit: 'min',
-    decrease: 'Disminuir minutos',
-    increase: 'Aumentar minutos',
   },
   status: {
     todayCount: (count) =>

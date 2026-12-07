@@ -2,6 +2,7 @@ import {
   MODES,
   STATUS,
   clampBreakMinutes,
+  clampFocusMinutes,
   createInitialState,
   getDurationMs,
   getTodayKey,
@@ -26,7 +27,7 @@ export function loadTimerState(now = Date.now()) {
     if (!parsed || typeof parsed !== 'object') return fallback;
 
     const settings = {
-      focusMinutes: Number(parsed.settings?.focusMinutes) || 25,
+      focusMinutes: clampFocusMinutes(parsed.settings?.focusMinutes ?? 25),
       breakMinutes: clampBreakMinutes(parsed.settings?.breakMinutes ?? 5),
       soundEnabled: parsed.settings?.soundEnabled !== false,
     };

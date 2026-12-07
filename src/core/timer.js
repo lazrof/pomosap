@@ -20,9 +20,21 @@ export const DEFAULT_SETTINGS = {
   soundEnabled: true,
 };
 
-export const BREAK_PRESETS = [5, 10, 15];
+export const MIN_FOCUS_MINUTES = 1;
+export const MAX_FOCUS_MINUTES = 120;
 export const MIN_BREAK_MINUTES = 1;
 export const MAX_BREAK_MINUTES = 60;
+
+/**
+ * Clamp focus duration to a safe integer range.
+ * @param {number} minutes
+ * @returns {number}
+ */
+export function clampFocusMinutes(minutes) {
+  const parsed = Math.round(Number(minutes));
+  if (!Number.isFinite(parsed)) return DEFAULT_SETTINGS.focusMinutes;
+  return Math.min(MAX_FOCUS_MINUTES, Math.max(MIN_FOCUS_MINUTES, parsed));
+}
 
 /**
  * Clamp break duration to a safe integer range.
@@ -68,6 +80,9 @@ export function createInitialState(overrides = {}, todayKey = getTodayKey()) {
   const settings = {
     ...DEFAULT_SETTINGS,
     ...overrides,
+    focusMinutes: clampFocusMinutes(
+      overrides.focusMinutes ?? DEFAULT_SETTINGS.focusMinutes
+    ),
     breakMinutes: clampBreakMinutes(
       overrides.breakMinutes ?? DEFAULT_SETTINGS.breakMinutes
     ),
@@ -169,6 +184,34 @@ export function switchMode(state, nextMode) {
     totalMs,
     remainingMs: totalMs,
     endsAt: null,
+  };
+}
+
+/**
+ * Update custom focus duration (in minutes).
+ * If currently in Focus mode and not running, immediately refreshes the dial duration.
+ * @param {ReturnType<typeof createInitialState>} state
+ * @param {number} minutes
+ */
+export function setFocusMinutes(state, minutes) {
+  const focusMinutes = clampFocusMinutes(minutes);
+  const settings = { ...state.settings, focusMinutes };
+
+  if (state.mode === MODES.FOCUS && state.status !== STATUS.RUNNING) {
+    const totalMs = getDurationMs(MODES.FOCUS, settings);
+    return {
+      ...state,
+      settings,
+      status: STATUS.IDLE,
+      totalMs,
+      remainingMs: totalMs,
+      endsAt: null,
+    };
+  }
+
+  return {
+    ...state,
+    settings,
   };
 }
 

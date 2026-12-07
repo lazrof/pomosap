@@ -8,6 +8,7 @@ import {
   pauseTimer,
   resetTimer,
   setBreakMinutes,
+  setFocusMinutes,
   startTimer,
   switchMode,
   syncDailyStats,
@@ -22,10 +23,10 @@ import {
 } from './core/notifications.js';
 import { loadTimerState, saveTimerState } from './storage/timerStorage.js';
 import { PomodoroDial } from './components/PomodoroDial.jsx';
-import { BreakCustomizer } from './components/BreakCustomizer.jsx';
+import { TimerSettings } from './components/TimerSettings.jsx';
 
 const THEME_COLORS = {
-  [MODES.FOCUS]: '#98243a',
+  [MODES.FOCUS]: '#f03a5b',
   [MODES.BREAK]: '#3d8a74',
 };
 
@@ -170,6 +171,10 @@ export function App() {
     setState((prev) => (prev.mode === mode ? prev : switchMode(prev, mode)));
   }, []);
 
+  const handleFocusMinutesChange = useCallback((minutes) => {
+    setState((prev) => setFocusMinutes(prev, minutes));
+  }, []);
+
   const handleBreakMinutesChange = useCallback((minutes) => {
     setState((prev) => setBreakMinutes(prev, minutes));
   }, []);
@@ -225,9 +230,9 @@ export function App() {
       <header className="pomo-header">
         <p className="pomo-brand">{STRINGS.appName}</p>
 
-        <div className="d-flex align-items-center gap-2 flex-wrap justify-content-center">
+        <div className="pomo-mode-switch">
           <div
-            className="pomo-mode-switch"
+            className="d-inline-flex align-items-center gap-1"
             role="tablist"
             aria-label="Modo del temporizador"
           >
@@ -251,49 +256,40 @@ export function App() {
               }`}
               onClick={() => handleSelectMode(MODES.BREAK)}
             >
-              {STRINGS.modes.break} · {state.settings.breakMinutes}m
+              {STRINGS.modes.break}
             </button>
           </div>
+
+          <span className="pomo-mode-divider" aria-hidden="true" />
 
           <button
             type="button"
             className={`btn-pomo-customize ${isCustomizerOpen ? 'is-open' : ''}`}
             onClick={() => setIsCustomizerOpen((open) => !open)}
             aria-expanded={isCustomizerOpen}
-            aria-label={STRINGS.actions.customizeBreak}
-            title={STRINGS.actions.customizeBreak}
+            aria-label={STRINGS.actions.openSettings}
+            title={STRINGS.actions.openSettings}
           >
             <svg
-              width="14"
-              height="14"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              fill="currentColor"
               aria-hidden="true"
             >
-              <line x1="4" y1="21" x2="4" y2="14" />
-              <line x1="4" y1="10" x2="4" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12" y2="3" />
-              <line x1="20" y1="21" x2="20" y2="16" />
-              <line x1="20" y1="12" x2="20" y2="3" />
-              <line x1="1" y1="14" x2="7" y2="14" />
-              <line x1="9" y1="8" x2="15" y2="8" />
-              <line x1="17" y1="16" x2="23" y2="16" />
+              <circle cx="5" cy="12" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="19" cy="12" r="2" />
             </svg>
-            <span className="d-none d-sm-inline">
-              {STRINGS.modes.break}
-            </span>
           </button>
         </div>
 
         {isCustomizerOpen && (
-          <BreakCustomizer
+          <TimerSettings
+            focusMinutes={state.settings.focusMinutes}
             breakMinutes={state.settings.breakMinutes}
-            onChange={handleBreakMinutesChange}
+            onFocusChange={handleFocusMinutesChange}
+            onBreakChange={handleBreakMinutesChange}
             onClose={() => setIsCustomizerOpen(false)}
           />
         )}

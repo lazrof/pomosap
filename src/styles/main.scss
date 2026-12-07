@@ -25,27 +25,23 @@
 // ============================================================================
 :root,
 .pomo-shell[data-mode='focus'] {
-  --pomo-bg: #{$pomo-crimson};
+  --pomo-bg: #{$pomo-accent};
   --pomo-bg-accent: #821d31;
-  --pomo-surface: rgba(58, 14, 15, 0.34);
-  --pomo-surface-border: rgba(255, 247, 244, 0.16);
+  --pomo-surface: rgba(58, 14, 15, 0.24);
+  --pomo-surface-border: rgba(255, 247, 244, 0.22);
   --pomo-text: #{$pomo-cream};
-  --pomo-text-muted: rgba(255, 247, 244, 0.78);
+  --pomo-text-muted: rgba(255, 247, 244, 0.85);
 
   // Dial SVG
   --pomo-dial-elapsed: #{$pomo-burgundy};
-  --pomo-dial-remaining: #{$pomo-tomato};
-  --pomo-dial-stroke: rgba(255, 247, 244, 0.92);
-  --pomo-dial-tick: rgba(255, 247, 244, 0.32);
+  --pomo-dial-remaining: #{$pomo-crimson};
+  --pomo-dial-stroke: rgba(255, 247, 244, 0.94);
+  --pomo-dial-tick: rgba(255, 247, 244, 0.42);
 
-  // Botón principal estilo Bootstrap táctil (color + sombra más suave del mismo tono)
-  --pomo-btn-bg: #{$pomo-tomato};
-  --pomo-btn-hover: #eb6d40;
-  --pomo-btn-active: #c94e22;
-  --pomo-btn-edge: #9e3814;
-  --pomo-btn-shadow: rgba(224, 91, 45, 0.44);
-  --pomo-btn-shadow-hover: rgba(235, 109, 64, 0.56);
-  --pomo-btn-ring: rgba(224, 91, 45, 0.42);
+  // Botón principal
+  --pomo-btn-bg: #{$pomo-crimson};
+  --pomo-btn-hover: #ad2a43;
+  --pomo-btn-active: #7f1d30;
   --pomo-btn-text: #ffffff;
 }
 
@@ -63,14 +59,10 @@
   --pomo-dial-stroke: rgba(255, 247, 244, 0.92);
   --pomo-dial-tick: rgba(255, 247, 244, 0.34);
 
-  // Botón principal estilo Bootstrap táctil en verde esmeralda
+  // Botón principal en verde esmeralda
   --pomo-btn-bg: #{$pomo-emerald-btn};
   --pomo-btn-hover: #2f7b65;
   --pomo-btn-active: #1d5545;
-  --pomo-btn-edge: #154034;
-  --pomo-btn-shadow: rgba(37, 104, 85, 0.45);
-  --pomo-btn-shadow-hover: rgba(107, 194, 165, 0.45);
-  --pomo-btn-ring: rgba(107, 194, 165, 0.45);
   --pomo-btn-text: #ffffff;
 }
 
@@ -139,7 +131,7 @@ body,
   font-size: 0.92rem;
   font-weight: 600;
   transition: background-color 180ms ease, color 180ms ease,
-    box-shadow 180ms ease, transform 120ms ease;
+    border-color 180ms ease;
 
   &:hover {
     color: var(--pomo-text);
@@ -150,52 +142,61 @@ body,
     background-color: rgba(255, 247, 244, 0.2);
     border-color: rgba(255, 247, 244, 0.28);
     color: var(--pomo-text);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 0.22rem var(--pomo-btn-ring);
+    outline: 2px solid rgba(255, 247, 244, 0.7);
+    outline-offset: 2px;
   }
 }
 
+.pomo-mode-divider {
+  width: 1px;
+  height: 1.35rem;
+  background-color: var(--pomo-surface-border);
+  margin: 0 0.1rem;
+}
+
 .btn-pomo-customize {
-  border: 1px solid var(--pomo-surface-border);
-  background: rgba(255, 247, 244, 0.08);
-  color: var(--pomo-text);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--pomo-text-muted);
   border-radius: 999px;
-  padding: 0.42rem 0.72rem;
-  font-size: 0.85rem;
-  font-weight: 600;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
   line-height: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  transition: background-color 160ms ease, box-shadow 160ms ease,
-    transform 120ms ease;
+  justify-content: center;
+  transition: background-color 160ms ease, color 160ms ease,
+    border-color 160ms ease;
 
-  &:hover,
+  &:hover {
+    color: var(--pomo-text);
+    background-color: rgba(255, 247, 244, 0.1);
+  }
+
   &.is-open {
-    background: rgba(255, 247, 244, 0.2);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    color: var(--pomo-text);
+    background-color: rgba(255, 247, 244, 0.2);
+    border-color: rgba(255, 247, 244, 0.28);
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 0.22rem var(--pomo-btn-ring);
+    outline: 2px solid rgba(255, 247, 244, 0.7);
+    outline-offset: 2px;
   }
 }
 
 // Panel inline para customizar el descanso
 .pomo-customizer {
   width: 100%;
-  max-width: 340px;
   background-color: var(--pomo-surface);
   border: 1px solid var(--pomo-surface-border);
   border-radius: $border-radius-lg;
   padding: 0.9rem 1rem;
   backdrop-filter: blur(8px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
   animation: pomoFadeIn 160ms ease-out;
 }
 
@@ -206,8 +207,14 @@ body,
   margin-bottom: 0.6rem;
 }
 
+.pomo-customizer-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pomo-text-muted);
+}
+
 .pomo-customizer-input {
-  width: 4.2rem;
+  width: 100%;
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -217,9 +224,10 @@ body,
 
   &:focus {
     background-color: rgba(255, 247, 244, 0.18);
-    border-color: rgba(255, 247, 244, 0.55);
+    border-color: rgba(255, 247, 244, 0.6);
     color: var(--pomo-text);
-    box-shadow: 0 0 0 0.2rem var(--pomo-btn-ring);
+    box-shadow: none;
+    outline: none;
   }
 }
 
@@ -243,7 +251,6 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.24));
 }
 
 .pomo-dial-svg {
@@ -261,12 +268,11 @@ body,
   margin-top: 0.9rem;
   margin-bottom: 1.25rem;
   color: var(--pomo-text);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
 }
 
-// Botón principal estilo Bootstrap clásico modernizado
+// Botón principal estilo Bootstrap limpio (sin box-shadow)
 .btn-pomo-primary {
-  min-width: 210px;
+  width: 100%;
   background-color: var(--pomo-btn-bg);
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: var(--pomo-btn-text);
@@ -275,31 +281,30 @@ body,
   letter-spacing: 0.02em;
   padding: 0.85rem 2.4rem;
   border-radius: $border-radius-lg;
-  box-shadow: 0 4px 0 var(--pomo-btn-edge),
-    0 10px 24px var(--pomo-btn-shadow);
-  transition: background-color 160ms ease, box-shadow 160ms ease,
-    transform 100ms ease;
+  box-shadow: none;
+  transition: background-color 160ms ease, transform 100ms ease;
 
   &:hover {
     background-color: var(--pomo-btn-hover);
     color: var(--pomo-btn-text);
-    transform: translateY(-1px);
-    box-shadow: 0 5px 0 var(--pomo-btn-edge),
-      0 14px 28px var(--pomo-btn-shadow-hover);
+    box-shadow: none;
   }
 
   &:active {
     background-color: var(--pomo-btn-active);
     color: var(--pomo-btn-text);
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 var(--pomo-btn-edge),
-      0 4px 12px var(--pomo-btn-shadow);
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  &:focus,
+  &:focus-visible {
+    box-shadow: none;
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 4px 0 var(--pomo-btn-edge),
-      0 0 0 0.28rem var(--pomo-btn-ring);
+    outline: 2px solid rgba(255, 247, 244, 0.75);
+    outline-offset: 2px;
   }
 }
 
@@ -320,30 +325,33 @@ body,
   font-weight: 600;
   padding: 0.42rem 0.95rem;
   border-radius: $border-radius;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
-  transition: background-color 150ms ease, box-shadow 150ms ease,
-    transform 100ms ease;
+  box-shadow: none;
+  transition: background-color 150ms ease, transform 100ms ease;
 
   &:hover {
     background-color: rgba(255, 247, 244, 0.22);
     color: var(--pomo-text);
-    transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+    box-shadow: none;
   }
 
   &:active {
     transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  &:focus,
+  &:focus-visible {
+    box-shadow: none;
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 0.22rem var(--pomo-btn-ring);
+    outline: 2px solid rgba(255, 247, 244, 0.7);
+    outline-offset: 2px;
   }
 
   &.is-selected {
     background-color: var(--pomo-btn-bg);
     border-color: rgba(255, 255, 255, 0.25);
-    box-shadow: 0 3px 12px var(--pomo-btn-shadow);
   }
 }
 
@@ -384,8 +392,7 @@ body,
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
-  background-color: $pomo-amber;
-  box-shadow: 0 0 8px rgba(227, 131, 54, 0.65);
+  background-color: $pomo-accent;
 }
 
 .btn-pomo-icon {
@@ -411,8 +418,8 @@ body,
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 0.2rem var(--pomo-btn-ring);
+    outline: 2px solid rgba(255, 247, 244, 0.7);
+    outline-offset: 2px;
   }
 }
 

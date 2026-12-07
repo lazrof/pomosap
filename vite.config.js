@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Pomosapiens',
         short_name: 'Pomosapiens',
         description: 'Temporizador Pomodoro visual e instantáneo.',
-        theme_color: '#98243a',
-        background_color: '#98243a',
+        theme_color: '#f03a5b',
+        background_color: '#f03a5b',
         display: 'standalone',
         start_url: '/',
         icons: [

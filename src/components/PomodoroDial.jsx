@@ -27,15 +27,13 @@ function buildClockwiseWedgePath(fraction) {
   };
 }
 
-const TICKS = Array.from({ length: 12 }, (_, idx) => {
-  const angleRad = ((idx * 30 - 90) * Math.PI) / 180;
-  const isCardinal = idx % 3 === 0;
-  const rStart = isCardinal ? OUTER_R - 10 : OUTER_R - 6;
+const TICKS = Array.from({ length: 4 }, (_, idx) => {
+  const angleRad = ((idx * 90 - 90) * Math.PI) / 180;
+  const rStart = OUTER_R - 10;
   const rEnd = OUTER_R - 2;
 
   return {
     idx,
-    isCardinal,
     x1: CX + rStart * Math.cos(angleRad),
     y1: CY + rStart * Math.sin(angleRad),
     x2: CX + rEnd * Math.cos(angleRad),
@@ -102,7 +100,7 @@ export function PomodoroDial({ remainingMs, totalMs, label }) {
           <path d={wedge.path} fill="var(--pomo-dial-elapsed)" />
         )}
 
-        {/* Marcas sutiles de cuadrante */}
+        {/* 4 marcas de fase (cuartos: 12, 3, 6 y 9) */}
         {TICKS.map((t) => (
           <line
             key={t.idx}
@@ -111,7 +109,7 @@ export function PomodoroDial({ remainingMs, totalMs, label }) {
             x2={t.x2.toFixed(2)}
             y2={t.y2.toFixed(2)}
             stroke="var(--pomo-dial-tick)"
-            strokeWidth={t.isCardinal ? '2.4' : '1.4'}
+            strokeWidth="2.4"
             strokeLinecap="round"
           />
         ))}

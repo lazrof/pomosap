@@ -9,6 +9,7 @@ import {
   pauseTimer,
   resetTimer,
   setBreakMinutes,
+  setFocusMinutes,
   startTimer,
   switchMode,
   syncDailyStats,
@@ -35,8 +36,15 @@ describe('Pomodoro core timer', () => {
     expect(paused.remainingMs).toBe(23.5 * 60 * 1000);
   });
 
-  it('allows customizing break duration and immediately updates idle break dial', () => {
+  it('allows customizing focus and break durations and updates idle dial immediately', () => {
     let state = createInitialState({}, '2026-11-27');
+    state = setFocusMinutes(state, 40);
+    expect(state.settings.focusMinutes).toBe(40);
+    expect(state.remainingMs).toBe(40 * 60 * 1000);
+
+    state = setFocusMinutes(state, 500);
+    expect(state.settings.focusMinutes).toBe(120);
+
     state = switchMode(state, MODES.BREAK);
     expect(state.remainingMs).toBe(5 * 60 * 1000);
 
