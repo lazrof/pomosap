@@ -1,15 +1,15 @@
 ---
 id: "revisar-v1-y-hacer-cambios-de-diseo-para-que-se-si-2026-11-27"
-status: "todo"
+status: "in-progress"
 priority: "high"
 assignee: null
 epic: null
 dueDate: null
 created: "2026-11-27T19:52:11.519Z"
-modified: "2026-11-27T19:57:49.849Z"
+modified: "2026-12-07T20:20:32.535Z"
 completedAt: null
 labels: []
-order: "a0"
+order: "a0V"
 ---
 # Revisar v1 y hacer cambios de diseño para que se sienta smooth
 

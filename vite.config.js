@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Pomosapiens',
-        short_name: 'Pomosapiens',
+        name: 'Pomosap',
+        short_name: 'Pomosap',
         description: 'Temporizador Pomodoro visual e instantáneo.',
         theme_color: '#f03a5b',
         background_color: '#f03a5b',
@@ -32,6 +32,22 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // No precachear los chunks de skins en la visita inicial a /
+        globIgnores: ['**/VadinSkinView*', '**/vadin-*'],
+        navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/(VadinSkinView|vadin-).*\.(js|css|png|webp|woff2)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'pomosap-skins-cache',
+              expiration: {
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
       },
     }),
   ],

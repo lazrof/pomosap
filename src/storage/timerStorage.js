@@ -10,7 +10,8 @@ import {
   syncDailyStats,
 } from '../core/timer.js';
 
-const STORAGE_KEY = 'pomosapiens:v1:state';
+const STORAGE_KEY = 'pomosap:v1:state';
+const LEGACY_STORAGE_KEY = 'pomosapiens:v1:state';
 
 /**
  * Load persisted timer state safely from localStorage.
@@ -21,7 +22,9 @@ export function loadTimerState(now = Date.now()) {
   if (typeof window === 'undefined' || !window.localStorage) return fallback;
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return fallback;
 
     const parsed = JSON.parse(raw);

@@ -1,5 +1,5 @@
 export const STRINGS = {
-  appName: 'Pomosapiens',
+  appName: 'Pomosap',
   modes: {
     focus: 'Focus',
     break: 'Descanso',

@@ -77,6 +77,7 @@ body,
 }
 
 .pomo-shell {
+  position: relative;
   min-height: 100dvh;
   background: radial-gradient(
     circle at 50% 24%,
@@ -91,6 +92,53 @@ body,
   align-items: center;
   padding: clamp(1rem, 3vh, 2rem) 1rem;
   user-select: none;
+}
+
+// Mini chip discreto para abrir /skin
+.btn-pomo-skins-chip {
+  position: absolute;
+  top: clamp(0.85rem, 2.5vh, 1.4rem);
+  right: clamp(0.85rem, 3vw, 1.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--pomo-surface-border);
+  background-color: var(--pomo-surface);
+  color: var(--pomo-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  opacity: 0.68;
+  transition: opacity 160ms ease, background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:hover {
+    opacity: 1;
+    color: var(--pomo-text);
+    background-color: rgba(255, 247, 244, 0.18);
+    border-color: rgba(255, 247, 244, 0.35);
+  }
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid rgba(255, 247, 244, 0.75);
+    outline-offset: 2px;
+  }
+}
+
+.pomo-skin-loading {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #c8dcff;
+  color: #2e1b13;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
 // Barra superior: marca discreta + selector de modo
